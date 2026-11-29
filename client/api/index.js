@@ -36,12 +36,14 @@ export default async function handler(request, response) {
     } else if (typeof request.query?.path === 'string') {
       subPath = request.query.path;
     } else if (request.url) {
-      subPath = request.url.replace(/^\/api\/?/, '').replace(/^\//, '');
+      subPath = new URL(request.url, 'http://localhost').pathname.replace(/^\/api\/?/, '');
     }
     const targetUrl = new URL(`/api/${subPath.replace(/^\//, '')}`, origin);
     if (request.url) {
       const requestUrl = new URL(request.url, 'http://localhost');
-      targetUrl.search = requestUrl.search;
+      const search = new URLSearchParams(requestUrl.search);
+      search.delete('path');
+      targetUrl.search = search.toString();
     }
     const method = request.method || 'GET';
     const body = method === 'GET' || method === 'HEAD'

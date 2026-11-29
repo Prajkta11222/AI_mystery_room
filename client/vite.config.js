@@ -1,7 +1,7 @@
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 
-const contentSecurityPolicy = [
+const contentSecurityPolicyDirectives = [
   "default-src 'self'",
   "script-src 'self'",
   "style-src 'self' https://fonts.googleapis.com",
@@ -11,8 +11,8 @@ const contentSecurityPolicy = [
   "object-src 'none'",
   "base-uri 'self'",
   "form-action 'self'",
-  "frame-ancestors 'none'",
 ].join('; ');
+const contentSecurityPolicy = `${contentSecurityPolicyDirectives}; frame-ancestors 'none'`;
 
 const browserSecurityHeaders = {
   'Content-Security-Policy': contentSecurityPolicy,
@@ -29,7 +29,7 @@ export default defineConfig({
       name: 'production-security-policy',
       transformIndexHtml(html, context) {
         if (context.server) return html;
-        const content = contentSecurityPolicy.replaceAll('&', '&amp;').replaceAll('"', '&quot;');
+        const content = contentSecurityPolicyDirectives.replaceAll('&', '&amp;').replaceAll('"', '&quot;');
         return html.replace('</head>', `<meta http-equiv="Content-Security-Policy" content="${content}"></head>`);
       },
       configurePreviewServer(server) {

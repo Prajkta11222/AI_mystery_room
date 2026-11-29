@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import handler from '../api/[...path].js';
+import handler from '../api/index.js';
 
 function createResponse() {
   return {
@@ -35,8 +35,8 @@ test('Vercel API proxy preserves rewritten path, query, cookie, body, and sessio
     const response = createResponse();
     await handler({
       method: 'POST',
-      url: '/api/cases?language=hi',
-      query: {},
+      url: '/api?path=cases&language=hi',
+      query: { path: 'cases' },
       headers: { cookie: 'mystery_session=old', 'content-type': 'application/json' },
       body: { random: true },
     }, response);
@@ -62,7 +62,7 @@ test('Vercel API proxy returns a bounded error when the backend cannot be reache
 
   try {
     const response = createResponse();
-    await handler({ method: 'GET', url: '/api/health', query: {}, headers: {} }, response);
+    await handler({ method: 'GET', url: '/api?path=health', query: { path: 'health' }, headers: {} }, response);
 
     assert.equal(response.statusCode, 502);
     assert.deepEqual(response.payload, {
