@@ -28,28 +28,54 @@ export const config = {
 };
 
 export default async function handler(request, response) {
-  const origin = getApiOrigin();
-  const path = Array.isArray(request.query?.path) ? request.query.path.join('/') : '';
-  const target = `${origin}/api/${path}`;
-  const method = request.method || 'GET';
-  const body = method === 'GET' || method === 'HEAD' ? undefined : JSON.stringify(request.body);
+  try {
+    const origin = getApiOrigin();
+    let subPath = '';
+    if (Array.isArray(request.query?.path)) {
+      subPath = request.query.path.join('/');
+    } else if (typeof request.query?.path === 'string') {
+      subPath = request.query.path;
+    } else if (request.url) {
+      subPath = request.url.replace(/^\/api\/?/, '').replace(/^\//, '');
+    }
+    const targetUrl = new URL(`/api/${subPath.replace(/^\//, '')}`, origin);
+    if (request.url) {
+      const requestUrl = new URL(request.url, 'http://localhost');
+      targetUrl.search = requestUrl.search;
+    }
+    const method = request.method || 'GET';
+    const body = method === 'GET' || method === 'HEAD'
+      ? undefined
+      : Buffer.isBuffer(request.body)
+        ? request.body
+        : typeof request.body === 'string'
+          ? request.body
+          : JSON.stringify(request.body);
 
-  const upstream = await fetch(target, {
-    method,
-    headers: copyRequestHeaders(request),
-    body,
-  });
+    const upstream = await fetch(targetUrl, {
+      method,
+      headers: copyRequestHeaders(request),
+      body,
+    });
 
-  response.status(upstream.status);
-  for (const name of ['cache-control', 'content-type', 'etag', 'vary']) {
-    const value = upstream.headers.get(name);
-    if (value) response.setHeader(name, value);
+    response.status(upstream.status);
+    for (const name of ['cache-control', 'content-type', 'etag', 'vary']) {
+      const value = upstream.headers.get(name);
+      if (value) response.setHeader(name, value);
+    }
+    const setCookies = typeof upstream.headers.getSetCookie === 'function'
+      ? upstream.headers.getSetCookie()
+      : upstream.headers.get('set-cookie') ? [upstream.headers.get('set-cookie')] : [];
+    if (setCookies.length) response.setHeader('set-cookie', setCookies);
+
+    const payload = Buffer.from(await upstream.arrayBuffer());
+    response.send(payload);
+  } catch (error) {
+    response.status(502).setHeader('Content-Type', 'application/json').json({
+      error: {
+        code: 'BACKEND_UNAVAILABLE',
+        message: 'The backend server is temporarily unavailable.',
+      },
+    });
   }
-  const setCookies = typeof upstream.headers.getSetCookie === 'function'
-    ? upstream.headers.getSetCookie()
-    : [];
-  if (setCookies.length) response.setHeader('set-cookie', setCookies);
-
-  const payload = Buffer.from(await upstream.arrayBuffer());
-  response.send(payload);
 }

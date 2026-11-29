@@ -2700,6 +2700,8 @@ h1, h2, h3, p {
 @media (max-width: 650px) {
   .wrap { width: calc(100% - 32px); }
   .topbar { height: 62px; padding: 0 16px; }
+  .landing-nav .brand { flex-shrink: 0; }
+  .landing-nav .brand > span:last-child { display: none; }
   .nav-note { display: none; }
   .nav-link { font-size: 10px; }
   .mobile-nav-icon { display: block; }
@@ -2789,6 +2791,7 @@ h1, h2, h3, p {
   .room-footer > a { font-size: 7px; }
 
   .investigation-tabs button { padding: 0 12px; min-height: 48px; }
+  .accuse-box { display: none; }
   .room-accusation-bar { align-items: stretch; flex-direction: column; }
   .room-accusation-bar .button { width: 100%; min-height: 44px; }
   .case-quick-actions { flex-wrap: wrap; }

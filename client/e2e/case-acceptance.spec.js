@@ -118,12 +118,12 @@ test.describe('case acceptance', () => {
     await expect(page.getByRole('textbox')).toHaveValue('The timing points toward the curator.');
     await page.getByRole('tab', { name: 'Suspects' }).click();
     await page.getByRole('button', { name: /Avery Stone/ }).click();
-    await page.getByRole('tabpanel').getByRole('button', { name: /Make final accusation/ }).click();
+    await page.locator('.room-accusation-bar').getByRole('button', { name: /Make final accusation/ }).click();
     await page.getByRole('button', { name: /Confirm accusation/ }).click();
     await expect(page.getByRole('heading', { name: 'Your deduction was correct.' })).toBeVisible();
     await page.getByRole('tab', { name: 'Notes' }).click();
     await expect(page.getByRole('textbox')).toBeDisabled();
-    await expect(page.getByRole('tabpanel').getByRole('button', { name: /Make final accusation/ })).not.toBeVisible();
+    await expect(page.locator('.room-accusation-bar').getByRole('button', { name: /Make final accusation/ })).not.toBeVisible();
   });
 
   test('supports English, Hindi, and Hinglish creation screens', async ({ page }) => {
@@ -146,10 +146,10 @@ test.describe('case acceptance', () => {
     await openCase(page);
     await page.getByRole('tab', { name: 'Suspects' }).click();
     await page.getByRole('button', { name: /Blair North/ }).click();
-    await page.getByRole('tabpanel').getByRole('button', { name: /Make final accusation/ }).click();
+    await page.locator('.room-accusation-bar').getByRole('button', { name: /Make final accusation/ }).click();
     await page.getByRole('button', { name: /Confirm accusation/ }).click();
     await expect(page.getByRole('heading', { name: 'The evidence led somewhere else.' })).toBeVisible();
-    await expect(page.getByRole('tabpanel').getByRole('button', { name: /Make final accusation/ })).not.toBeVisible();
+    await expect(page.locator('.room-accusation-bar').getByRole('button', { name: /Make final accusation/ })).not.toBeVisible();
   });
 });
 
